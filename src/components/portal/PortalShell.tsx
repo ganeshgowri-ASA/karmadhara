@@ -19,6 +19,7 @@ import {
   defaultUserDisplayName,
   themeColors,
   emergencyContacts,
+  appVersion,
 } from "@/config/portal-config";
 
 interface PortalShellProps {
@@ -127,7 +128,7 @@ export default function PortalShell({ children }: PortalShellProps) {
             <span className="text-blue-400 mx-1">|</span>
             <span className="hover:text-white hover:underline cursor-pointer">ASK</span>
             <span className="text-blue-400 mx-1">|</span>
-            <span className="hover:text-white hover:underline cursor-pointer">Sitemap</span>
+            <Link href="/portal/about" className="hover:text-white hover:underline cursor-pointer">Sitemap</Link>
             <span className="text-blue-400 mx-1">|</span>
             <button onClick={handleLogoff} className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs">Logoff</button>
           </div>
@@ -236,6 +237,14 @@ export default function PortalShell({ children }: PortalShellProps) {
       <main className="flex-1 overflow-auto">
         {children}
       </main>
+
+      {/* Footer */}
+      <footer className="bg-[#003399] text-blue-200 text-xs text-center py-1 px-3 flex items-center justify-between">
+        <span>{portalName} &mdash; {portalSubtitle}</span>
+        <Link href="/portal/about" className="hover:text-white hover:underline">
+          v{appVersion}
+        </Link>
+      </footer>
 
       {/* Emergency Contacts Modal */}
       {showEmergency && (
