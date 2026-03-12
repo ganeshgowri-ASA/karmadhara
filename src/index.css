@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 font-sans;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-600
+           hover:bg-corporate-50 hover:text-corporate-700 transition-colors duration-150;
+  }
+  .nav-link.active {
+    @apply bg-corporate-100 text-corporate-800 font-semibold;
+  }
+}
