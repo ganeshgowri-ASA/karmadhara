@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { logout, getUser } from "@/lib/auth";
@@ -20,20 +20,82 @@ import {
   themeColors,
   emergencyContacts,
 } from "@/config/portal-config";
+import { useToast } from "@/components/portal/Toast";
 
 interface PortalShellProps {
   children: React.ReactNode;
 }
 
+const serverList = [
+  { name: "Development", url: "dev.portal.company.com", status: "Active", ping: "12ms" },
+  { name: "QA / Testing", url: "qa.portal.company.com", status: "Active", ping: "18ms" },
+  { name: "Production", url: "portal.company.com", status: "Active", ping: "8ms" },
+];
+
+const sitemapSections = [
+  {
+    section: "My Home",
+    links: [
+      { label: "Overview", href: "/portal/my-home/overview" },
+      { label: "Download Center", href: "/portal/my-home/downloads" },
+      { label: "My Approvals", href: "/portal/my-home/approvals" },
+    ],
+  },
+  {
+    section: "My Work",
+    links: [
+      { label: "Health & Safety", href: "/portal/my-work/health-safety" },
+      { label: "Incident EWPL", href: "/portal/my-work/incident-ewpl" },
+      { label: "Incident RP2", href: "/portal/my-work/incident-rp2" },
+      { label: "3D Printing", href: "/portal/my-work/3d-printing" },
+    ],
+  },
+  {
+    section: "My EHS",
+    links: [
+      { label: "My Workitems", href: "/portal/my-ehs/workitems" },
+      { label: "HITRA Dashboard", href: "/portal/my-ehs/hitra-dashboard" },
+      { label: "MoC Dashboard", href: "/portal/my-ehs/moc-dashboard" },
+      { label: "IM Dashboard", href: "/portal/my-ehs/im-dashboard" },
+      { label: "Incident Reclassification", href: "/portal/my-ehs/incident-reclassification" },
+      { label: "Internal LFI", href: "/portal/my-ehs/internal-lfi" },
+      { label: "Location Maintenance", href: "/portal/my-ehs/location-maintenance" },
+    ],
+  },
+  {
+    section: "SAP Fiori",
+    links: [{ label: "Fiori Launchpad", href: "/fiori" }],
+  },
+];
+
+const optionsMenu = [
+  { label: "Personalize", desc: "Customize your portal layout and widgets" },
+  { label: "Theme", desc: "Switch between light and high-contrast themes" },
+  { label: "Language", desc: "Change display language (English / हिन्दी / தமிழ்)" },
+  { label: "Accessibility", desc: "Adjust font size and contrast settings" },
+];
+
 export default function PortalShell({ children }: PortalShellProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { addToast } = useToast();
   const [displayName, setDisplayName] = useState(defaultUserDisplayName);
   const [showEmergency, setShowEmergency] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [isFullScreen, setIsFullScreen] = useState(false);
+
+  // Header modal states
+  const [showServerSelection, setShowServerSelection] = useState(false);
+  const [selectedServer, setSelectedServer] = useState("Production");
+  const [showAsk, setShowAsk] = useState(false);
+  const [askQuery, setAskQuery] = useState("");
+  const [showSitemap, setShowSitemap] = useState(false);
+
+  // Options dropdown
+  const [showOptions, setShowOptions] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
 
   const activePrimary: PrimaryTab = getPrimaryTabFromPath(pathname);
 
@@ -52,6 +114,17 @@ export default function PortalShell({ children }: PortalShellProps) {
       return prev;
     });
   }, [pathname]);
+
+  // Close Options dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (optionsRef.current && !optionsRef.current.contains(e.target as Node)) {
+        setShowOptions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogoff = () => {
     logout();
@@ -76,16 +149,33 @@ export default function PortalShell({ children }: PortalShellProps) {
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullScreen(true);
+      document.documentElement.requestFullscreen().then(() => setIsFullScreen(true));
     } else {
-      document.exitFullscreen();
-      setIsFullScreen(false);
+      document.exitFullscreen().then(() => setIsFullScreen(false));
     }
   };
 
-  const emergencyData = emergencyContacts;
+  const handleServerSwitch = (name: string) => {
+    setSelectedServer(name);
+    setShowServerSelection(false);
+    addToast(`Switched to ${name} server`, "success");
+  };
 
+  const handleAskSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (askQuery.trim()) {
+      addToast(`Searching for: "${askQuery}"... Connecting to help system.`, "info");
+      setAskQuery("");
+      setShowAsk(false);
+    }
+  };
+
+  const handleOptionClick = (label: string) => {
+    setShowOptions(false);
+    addToast(`${label} settings will be available in a future release.`, "info");
+  };
+
+  const emergencyData = emergencyContacts;
   const activeSecondaryTabs = secondaryTabs[activePrimary];
 
   const getBreadcrumb = () => {
@@ -123,11 +213,26 @@ export default function PortalShell({ children }: PortalShellProps) {
             <span className="text-blue-400 mx-1">|</span>
             <Link href="/portal/my-home/approvals" className="hover:text-white hover:underline cursor-pointer">My Approvals</Link>
             <span className="text-blue-400 mx-1">|</span>
-            <span className="hover:text-white hover:underline cursor-pointer">Server Selection</span>
+            <button
+              onClick={() => setShowServerSelection(true)}
+              className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs"
+            >
+              Server Selection
+            </button>
             <span className="text-blue-400 mx-1">|</span>
-            <span className="hover:text-white hover:underline cursor-pointer">ASK</span>
+            <button
+              onClick={() => setShowAsk(true)}
+              className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs"
+            >
+              ASK
+            </button>
             <span className="text-blue-400 mx-1">|</span>
-            <span className="hover:text-white hover:underline cursor-pointer">Sitemap</span>
+            <button
+              onClick={() => setShowSitemap(true)}
+              className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs"
+            >
+              Sitemap
+            </button>
             <span className="text-blue-400 mx-1">|</span>
             <button onClick={handleLogoff} className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs">Logoff</button>
           </div>
@@ -155,7 +260,7 @@ export default function PortalShell({ children }: PortalShellProps) {
             onClick={handleBack}
             disabled={historyIndex <= 0}
             className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 disabled:opacity-40 rounded"
-            title="Back"
+            title="Go Back"
           >
             &#9664;
           </button>
@@ -163,25 +268,33 @@ export default function PortalShell({ children }: PortalShellProps) {
             <button
               onClick={() => setHistoryOpen(!historyOpen)}
               className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 rounded"
-              title="History"
+              title="Recently Visited Pages"
             >
               &#9660;
             </button>
             {historyOpen && (
-              <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 shadow-md z-50 min-w-48 rounded">
-                {history.map((h, i) => (
-                  <div
-                    key={i}
-                    onClick={() => {
-                      setHistoryIndex(i);
-                      setHistoryOpen(false);
-                      router.push(h);
-                    }}
-                    className={`px-3 py-1 text-xs hover:bg-blue-50 cursor-pointer ${i === historyIndex ? "font-bold bg-blue-100" : ""}`}
-                  >
-                    {h}
-                  </div>
-                ))}
+              <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 shadow-md z-50 min-w-56 rounded">
+                <div className="px-3 py-1.5 text-xs font-semibold text-gray-500 border-b border-gray-100 bg-gray-50">
+                  Recently Visited
+                </div>
+                {history.length === 0 ? (
+                  <div className="px-3 py-2 text-xs text-gray-400">No history yet</div>
+                ) : (
+                  history.map((h, i) => (
+                    <div
+                      key={i}
+                      onClick={() => {
+                        setHistoryIndex(i);
+                        setHistoryOpen(false);
+                        router.push(h);
+                      }}
+                      className={`px-3 py-1.5 text-xs hover:bg-blue-50 cursor-pointer flex items-center gap-2 ${i === historyIndex ? "font-bold bg-blue-50 text-[#003399]" : "text-gray-700"}`}
+                    >
+                      {i === historyIndex && <span className="text-[#003399]">&#9658;</span>}
+                      <span className={i === historyIndex ? "" : "pl-3"}>{h}</span>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
@@ -189,7 +302,7 @@ export default function PortalShell({ children }: PortalShellProps) {
             onClick={handleForward}
             disabled={historyIndex >= history.length - 1}
             className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 disabled:opacity-40 rounded"
-            title="Forward"
+            title="Go Forward"
           >
             &#9654;
           </button>
@@ -212,13 +325,35 @@ export default function PortalShell({ children }: PortalShellProps) {
           <button
             onClick={toggleFullScreen}
             className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 rounded"
-            title="Full Screen"
+            title={isFullScreen ? "Exit Full Screen" : "Enter Full Screen"}
           >
             {isFullScreen ? "⊡" : "⊞"} Full Screen
           </button>
-          <button className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 rounded">
-            Options &#9660;
-          </button>
+          <div className="relative" ref={optionsRef}>
+            <button
+              onClick={() => setShowOptions(!showOptions)}
+              className="px-2 py-0.5 text-xs border border-gray-400 bg-white hover:bg-gray-50 rounded"
+            >
+              Options &#9660;
+            </button>
+            {showOptions && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-gray-300 shadow-md z-50 w-56 rounded">
+                <div className="px-3 py-1.5 text-xs font-semibold text-gray-500 border-b border-gray-100 bg-gray-50">
+                  Portal Options
+                </div>
+                {optionsMenu.map((opt) => (
+                  <button
+                    key={opt.label}
+                    onClick={() => handleOptionClick(opt.label)}
+                    className="w-full text-left px-3 py-2 hover:bg-blue-50 border-b border-gray-50 last:border-0"
+                  >
+                    <div className="text-xs font-medium text-gray-800">{opt.label}</div>
+                    <div className="text-xs text-gray-400 mt-0.5">{opt.desc}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -237,7 +372,142 @@ export default function PortalShell({ children }: PortalShellProps) {
         {children}
       </main>
 
-      {/* Emergency Contacts Modal */}
+      {/* ─── Server Selection Modal ─── */}
+      {showServerSelection && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded shadow-xl w-full max-w-md">
+            <div className="flex justify-between items-center p-3 bg-[#003399] text-white rounded-t">
+              <h3 className="font-bold text-sm">Server Selection</h3>
+              <button onClick={() => setShowServerSelection(false)} className="text-white hover:text-gray-200 text-lg leading-none">✕</button>
+            </div>
+            <div className="p-4 space-y-2">
+              <p className="text-xs text-gray-500 mb-3">Select the server environment to connect to:</p>
+              {serverList.map((srv) => (
+                <button
+                  key={srv.name}
+                  onClick={() => handleServerSwitch(srv.name)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded border text-xs transition-colors ${
+                    selectedServer === srv.name
+                      ? "border-[#003399] bg-blue-50 text-[#003399]"
+                      : "border-gray-200 hover:border-[#003399] hover:bg-blue-50 text-gray-700"
+                  }`}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold">{srv.name}</div>
+                    <div className="text-gray-400 text-xs">{srv.url}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-green-600 font-medium">{srv.status}</div>
+                    <div className="text-gray-400">{srv.ping}</div>
+                  </div>
+                  {selectedServer === srv.name && (
+                    <span className="ml-2 text-[#003399] font-bold">&#10003;</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="px-4 pb-4 flex justify-end">
+              <button
+                onClick={() => setShowServerSelection(false)}
+                className="px-4 py-1.5 text-xs border border-gray-300 rounded hover:bg-gray-50 text-gray-600"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── ASK Modal ─── */}
+      {showAsk && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded shadow-xl w-full max-w-lg">
+            <div className="flex justify-between items-center p-3 bg-[#003399] text-white rounded-t">
+              <h3 className="font-bold text-sm">ASK — Search & Help</h3>
+              <button onClick={() => setShowAsk(false)} className="text-white hover:text-gray-200 text-lg leading-none">✕</button>
+            </div>
+            <div className="p-4">
+              <form onSubmit={handleAskSubmit} className="flex gap-2 mb-4">
+                <input
+                  type="text"
+                  value={askQuery}
+                  onChange={(e) => setAskQuery(e.target.value)}
+                  placeholder="Search portal, help articles, FAQs..."
+                  className="flex-1 border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#003399]"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 bg-[#003399] text-white text-xs rounded hover:bg-[#0044CC]"
+                >
+                  Search
+                </button>
+              </form>
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-gray-500 mb-2">Quick Help Topics</div>
+                {[
+                  "How to report a safety incident",
+                  "How to raise a service request",
+                  "How to access SAP Fiori",
+                  "How to download portal applications",
+                  "How to view my approvals",
+                  "Contact IT Support",
+                ].map((topic) => (
+                  <button
+                    key={topic}
+                    onClick={() => {
+                      addToast(`Opening help article: "${topic}"`, "info");
+                      setShowAsk(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#003399] hover:bg-blue-50 rounded border-b border-gray-50 last:border-0"
+                  >
+                    &#9656; {topic}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Sitemap Modal ─── */}
+      {showSitemap && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded shadow-xl w-full max-w-2xl max-h-[80vh] overflow-auto">
+            <div className="flex justify-between items-center p-3 bg-[#003399] text-white rounded-t sticky top-0">
+              <h3 className="font-bold text-sm">Portal Sitemap</h3>
+              <button onClick={() => setShowSitemap(false)} className="text-white hover:text-gray-200 text-lg leading-none">✕</button>
+            </div>
+            <div className="p-4 grid grid-cols-2 gap-4">
+              {sitemapSections.map((section) => (
+                <div key={section.section} className="border border-gray-200 rounded">
+                  <div className="bg-blue-50 border-b border-gray-200 px-3 py-1.5 text-xs font-bold text-[#003399]">
+                    {section.section}
+                  </div>
+                  <div className="p-2 space-y-0.5">
+                    {section.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setShowSitemap(false)}
+                        className={`block px-2 py-1 text-xs rounded hover:bg-blue-50 hover:text-[#003399] ${
+                          pathname === link.href
+                            ? "text-[#003399] font-semibold bg-blue-50"
+                            : "text-gray-700"
+                        }`}
+                      >
+                        {pathname === link.href ? "\u25B6 " : "\u25B8 "}{link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Emergency Contacts Modal ─── */}
       {showEmergency && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded shadow-xl max-w-4xl w-full max-h-[80vh] overflow-auto">

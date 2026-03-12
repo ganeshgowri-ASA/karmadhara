@@ -1,9 +1,33 @@
+"use client";
+
+import React, { useState } from "react";
+import { useToast } from "@/components/portal/Toast";
+
 interface DashboardPlaceholderProps {
   title: string;
   subtitle?: string;
 }
 
+const tableRows = [
+  { id: "001", desc: "Annual EHS Audit - Q1", priority: "High", status: "Open", due: "2024-03-20" },
+  { id: "002", desc: "Safety Training Completion", priority: "Medium", status: "In Progress", due: "2024-03-25" },
+  { id: "003", desc: "Corrective Action Follow-up", priority: "High", status: "Overdue", due: "2024-03-05" },
+  { id: "004", desc: "Equipment Inspection Report", priority: "Low", status: "Closed", due: "2024-03-10" },
+  { id: "005", desc: "Fire Safety Drill Documentation", priority: "Medium", status: "Open", due: "2024-03-28" },
+  { id: "006", desc: "Hazardous Material Audit", priority: "High", status: "In Progress", due: "2024-03-30" },
+];
+
+const filterOptions = {
+  priority: ["All", "High", "Medium", "Low"],
+  status: ["All", "Open", "In Progress", "Overdue", "Closed"],
+};
+
 export default function DashboardPlaceholder({ title, subtitle }: DashboardPlaceholderProps) {
+  const { addToast } = useToast();
+  const [showFilter, setShowFilter] = useState(false);
+  const [filterPriority, setFilterPriority] = useState("All");
+  const [filterStatus, setFilterStatus] = useState("All");
+
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const bars = [40, 65, 55, 70, 45, 80, 60, 75, 50, 85, 55, 90];
   const pieData = [
@@ -13,14 +37,120 @@ export default function DashboardPlaceholder({ title, subtitle }: DashboardPlace
     { label: "Overdue", value: 10, color: "#EF4444" },
   ];
 
+  const filteredRows = tableRows.filter((row) => {
+    const matchPriority = filterPriority === "All" || row.priority === filterPriority;
+    const matchStatus = filterStatus === "All" || row.status === filterStatus;
+    return matchPriority && matchStatus;
+  });
+
+  const handleExport = () => {
+    const headers = ["ID", "Description", "Priority", "Status", "Due Date"];
+    const csvRows = [
+      headers.join(","),
+      ...filteredRows.map((row) =>
+        [row.id, `"${row.desc}"`, row.priority, row.status, row.due].join(",")
+      ),
+    ];
+    const csvContent = csvRows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/\s+/g, "_")}_export_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    addToast(`Exported ${filteredRows.length} rows to CSV`, "success");
+  };
+
+  const handleApplyFilter = () => {
+    setShowFilter(false);
+    const parts = [];
+    if (filterPriority !== "All") parts.push(`Priority: ${filterPriority}`);
+    if (filterStatus !== "All") parts.push(`Status: ${filterStatus}`);
+    const msg = parts.length > 0
+      ? `Filter applied — ${parts.join(", ")}. Showing ${filteredRows.length} items.`
+      : `Filter cleared. Showing all ${tableRows.length} items.`;
+    addToast(msg, "info");
+  };
+
+  const handleClearFilter = () => {
+    setFilterPriority("All");
+    setFilterStatus("All");
+    setShowFilter(false);
+    addToast("Filters cleared.", "info");
+  };
+
+  const hasActiveFilter = filterPriority !== "All" || filterStatus !== "All";
+
   return (
     <div className="p-4 space-y-4">
       <div className="bg-white border border-gray-200 rounded shadow-sm">
         <div className="bg-[#003399] text-white text-xs font-bold px-3 py-2 rounded-t flex items-center justify-between">
           <span>{title}</span>
-          <div className="flex gap-2 text-blue-200 font-normal">
-            <button className="hover:text-white">Export</button>
-            <button className="hover:text-white">Filter</button>
+          <div className="flex gap-2 text-blue-200 font-normal items-center">
+            <button
+              onClick={handleExport}
+              className="hover:text-white px-2 py-0.5 rounded hover:bg-white/10 transition-colors"
+              title="Export table data as CSV"
+            >
+              ↓ Export
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowFilter(!showFilter)}
+                className={`hover:text-white px-2 py-0.5 rounded hover:bg-white/10 transition-colors ${hasActiveFilter ? "text-white font-semibold" : ""}`}
+                title="Filter table"
+              >
+                ⧖ Filter{hasActiveFilter ? " ●" : ""}
+              </button>
+              {showFilter && (
+                <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 shadow-lg rounded z-50 w-52 text-gray-800">
+                  <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-600">
+                    Filter Options
+                  </div>
+                  <div className="p-3 space-y-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Priority</label>
+                      <select
+                        value={filterPriority}
+                        onChange={(e) => setFilterPriority(e.target.value)}
+                        className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-[#003399]"
+                      >
+                        {filterOptions.priority.map((opt) => (
+                          <option key={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                      <select
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                        className="w-full border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-[#003399]"
+                      >
+                        {filterOptions.status.map((opt) => (
+                          <option key={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        onClick={handleApplyFilter}
+                        className="flex-1 px-2 py-1 bg-[#003399] text-white text-xs rounded hover:bg-[#0044CC]"
+                      >
+                        Apply
+                      </button>
+                      <button
+                        onClick={handleClearFilter}
+                        className="flex-1 px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded hover:bg-gray-200"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
         {subtitle && (
@@ -76,7 +206,6 @@ export default function DashboardPlaceholder({ title, subtitle }: DashboardPlace
             Status Distribution
           </div>
           <div className="p-3 flex items-center gap-4">
-            {/* Pie placeholder */}
             <div className="relative w-20 h-20 flex-shrink-0">
               <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
                 {pieData.reduce((acc, d, i) => {
@@ -114,7 +243,12 @@ export default function DashboardPlaceholder({ title, subtitle }: DashboardPlace
 
       {/* Recent Items Table */}
       <div className="bg-white border border-gray-200 rounded shadow-sm">
-        <div className="px-3 py-2 border-b border-gray-100 text-xs font-semibold text-gray-700">Recent Items</div>
+        <div className="px-3 py-2 border-b border-gray-100 text-xs font-semibold text-gray-700 flex items-center justify-between">
+          <span>Recent Items</span>
+          {hasActiveFilter && (
+            <span className="text-blue-600 text-xs">Filtered: {filteredRows.length} of {tableRows.length}</span>
+          )}
+        </div>
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-gray-50 text-gray-600 border-b border-gray-100">
@@ -126,24 +260,25 @@ export default function DashboardPlaceholder({ title, subtitle }: DashboardPlace
             </tr>
           </thead>
           <tbody>
-            {[
-              { id: "001", desc: "Annual EHS Audit - Q1", priority: "High", status: "Open", due: "2024-03-20" },
-              { id: "002", desc: "Safety Training Completion", priority: "Medium", status: "In Progress", due: "2024-03-25" },
-              { id: "003", desc: "Corrective Action Follow-up", priority: "High", status: "Overdue", due: "2024-03-05" },
-              { id: "004", desc: "Equipment Inspection Report", priority: "Low", status: "Closed", due: "2024-03-10" },
-            ].map((row, i) => (
-              <tr key={i} className={`border-b border-gray-100 hover:bg-blue-50 ${i % 2 === 0 ? "bg-white" : "bg-gray-50"}`}>
-                <td className="px-3 py-2 text-[#003399] font-medium">{row.id}</td>
-                <td className="px-3 py-2">{row.desc}</td>
-                <td className="px-3 py-2">
-                  <span className={`px-1.5 py-0.5 rounded text-xs ${row.priority === "High" ? "bg-red-100 text-red-700" : row.priority === "Medium" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-600"}`}>{row.priority}</span>
-                </td>
-                <td className="px-3 py-2">
-                  <span className={`px-1.5 py-0.5 rounded text-xs ${row.status === "Open" ? "bg-blue-100 text-blue-700" : row.status === "In Progress" ? "bg-purple-100 text-purple-700" : row.status === "Overdue" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{row.status}</span>
-                </td>
-                <td className="px-3 py-2 text-gray-500">{row.due}</td>
+            {filteredRows.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-3 py-6 text-center text-gray-400">No items match the current filter.</td>
               </tr>
-            ))}
+            ) : (
+              filteredRows.map((row, i) => (
+                <tr key={row.id} className={`border-b border-gray-100 hover:bg-blue-50 ${i % 2 === 0 ? "bg-white" : "bg-gray-50"}`}>
+                  <td className="px-3 py-2 text-[#003399] font-medium">{row.id}</td>
+                  <td className="px-3 py-2">{row.desc}</td>
+                  <td className="px-3 py-2">
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${row.priority === "High" ? "bg-red-100 text-red-700" : row.priority === "Medium" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-600"}`}>{row.priority}</span>
+                  </td>
+                  <td className="px-3 py-2">
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${row.status === "Open" ? "bg-blue-100 text-blue-700" : row.status === "In Progress" ? "bg-purple-100 text-purple-700" : row.status === "Overdue" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{row.status}</span>
+                  </td>
+                  <td className="px-3 py-2 text-gray-500">{row.due}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

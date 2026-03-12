@@ -6,11 +6,17 @@ import {
   emergencyContacts,
   contactDetails,
 } from "@/config/portal-config";
+import { useToast } from "@/components/portal/Toast";
 
 const emergencyData = emergencyContacts;
 
 export default function OverviewPage() {
   const [showEmergency, setShowEmergency] = useState(false);
+  const { addToast } = useToast();
+
+  const handleLaunchApp = (appName: string) => {
+    addToast(`Launching ${appName}... This feature connects to external systems.`, "info");
+  };
 
   return (
     <div className="p-4 flex gap-4">
@@ -22,13 +28,13 @@ export default function OverviewPage() {
           </div>
           <div className="p-1">
             {usefulLinks.map((link) => (
-              <a
+              <button
                 key={link.label}
-                href={link.href}
-                className="block px-2 py-1.5 text-xs text-[#003399] hover:bg-blue-50 hover:underline border-b border-gray-100 last:border-0"
+                onClick={() => handleLaunchApp(link.label)}
+                className="w-full text-left block px-2 py-1.5 text-xs text-[#003399] hover:bg-blue-50 hover:underline border-b border-gray-100 last:border-0"
               >
                 {link.label}
-              </a>
+              </button>
             ))}
           </div>
         </div>
