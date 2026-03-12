@@ -10,6 +10,16 @@ import {
   getPrimaryTabFromPath,
   type PrimaryTab,
 } from "@/lib/navigation";
+import {
+  companyAbbreviation,
+  logoUrl,
+  portalName,
+  portalSubtitle,
+  welcomePrefix,
+  defaultUserDisplayName,
+  themeColors,
+  emergencyContacts,
+} from "@/config/portal-config";
 
 interface PortalShellProps {
   children: React.ReactNode;
@@ -18,7 +28,7 @@ interface PortalShellProps {
 export default function PortalShell({ children }: PortalShellProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const [displayName, setDisplayName] = useState("User");
+  const [displayName, setDisplayName] = useState(defaultUserDisplayName);
   const [showEmergency, setShowEmergency] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
@@ -74,61 +84,12 @@ export default function PortalShell({ children }: PortalShellProps) {
     }
   };
 
-  const emergencyData = [
-    {
-      dept: "SAP TechOps",
-      morning: "Rajesh Kumar - 9876543210",
-      evening: "Suresh Patel - 9876543211",
-      night: "Ramesh Singh - 9876543212",
-    },
-    {
-      dept: "PNC MM",
-      morning: "Anita Sharma - 9876543213",
-      evening: "Priya Verma - 9876543214",
-      night: "Kavita Rao - 9876543215",
-    },
-    {
-      dept: "FCA-AP",
-      morning: "Vikram Nair - 9876543216",
-      evening: "Arjun Menon - 9876543217",
-      night: "Rohit Das - 9876543218",
-    },
-    {
-      dept: "FCA-AR",
-      morning: "Deepa Iyer - 9876543219",
-      evening: "Sanjay Joshi - 9876543220",
-      night: "Amit Gupta - 9876543221",
-    },
-    {
-      dept: "Logistics",
-      morning: "Ramesh Tiwari - 9876543222",
-      evening: "Sunil Yadav - 9876543223",
-      night: "Manoj Pandey - 9876543224",
-    },
-    {
-      dept: "SD & RNM",
-      morning: "Pooja Mishra - 9876543225",
-      evening: "Neha Singh - 9876543226",
-      night: "Riya Sharma - 9876543227",
-    },
-    {
-      dept: "PPPI/EAM/QM/EHS",
-      morning: "Ajay Kumar - 9876543228",
-      evening: "Vijay Reddy - 9876543229",
-      night: "Sanjay Chopra - 9876543230",
-    },
-    {
-      dept: "Hydrocarbon-CRM",
-      morning: "Rakesh Mehta - 9876543231",
-      evening: "Dinesh Shah - 9876543232",
-      night: "Girish Patel - 9876543233",
-    },
-  ];
+  const emergencyData = emergencyContacts;
 
   const activeSecondaryTabs = secondaryTabs[activePrimary];
 
   const getBreadcrumb = () => {
-    const parts = ["KarmaDhara Portal"];
+    const parts = [`${portalName} Portal`];
     const tab = primaryTabs.find((t) => t.id === activePrimary);
     if (tab) parts.push(tab.label);
     const sec = activeSecondaryTabs.find((t) => t.href === pathname);
@@ -143,18 +104,22 @@ export default function PortalShell({ children }: PortalShellProps) {
         <div className="flex items-center justify-between px-3 py-1.5">
           {/* Logo + Title */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white rounded flex items-center justify-center">
-              <span className="text-[#003399] font-bold text-xs leading-tight text-center">RIL</span>
+            <div className="w-10 h-10 bg-white rounded flex items-center justify-center overflow-hidden">
+              {logoUrl ? (
+                <img src={logoUrl} alt={companyAbbreviation} className="w-full h-full object-contain" />
+              ) : (
+                <span className="font-bold text-xs leading-tight text-center" style={{ color: themeColors.primary }}>{companyAbbreviation}</span>
+              )}
             </div>
             <div>
-              <div className="text-white font-bold text-sm leading-tight">KarmaDhara</div>
-              <div className="text-blue-200 text-xs">Enterprise Portal</div>
+              <div className="text-white font-bold text-sm leading-tight">{portalName}</div>
+              <div className="text-blue-200 text-xs">{portalSubtitle}</div>
             </div>
           </div>
 
           {/* Top Right Links */}
           <div className="flex items-center gap-1 text-xs text-blue-100">
-            <span className="text-blue-200">Welcome, {displayName}</span>
+            <span className="text-blue-200">{welcomePrefix} {displayName}</span>
             <span className="text-blue-400 mx-1">|</span>
             <Link href="/portal/my-home/approvals" className="hover:text-white hover:underline cursor-pointer">My Approvals</Link>
             <span className="text-blue-400 mx-1">|</span>

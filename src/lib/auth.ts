@@ -1,12 +1,17 @@
 "use client";
 
+import { demoCredentials } from "@/config/portal-config";
+
 export interface User {
   username: string;
   displayName: string;
 }
 
 const DEMO_USERS: Record<string, { password: string; displayName: string }> = {
-  "gowri.ganesh": { password: "demo123", displayName: "Gowri Ganesh" },
+  [demoCredentials.username]: {
+    password: demoCredentials.password,
+    displayName: demoCredentials.displayName,
+  },
 };
 
 export function login(username: string, password: string): User | null {

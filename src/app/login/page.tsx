@@ -3,6 +3,15 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { login, isAuthenticated } from "@/lib/auth";
+import {
+  companyAbbreviation,
+  logoUrl,
+  portalName,
+  portalSubtitle,
+  copyrightText,
+  themeColors,
+  demoCredentials,
+} from "@/config/portal-config";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,11 +44,15 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-3 shadow-lg">
-            <span className="text-[#003399] font-bold text-xl">RIL</span>
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-3 shadow-lg overflow-hidden">
+            {logoUrl ? (
+              <img src={logoUrl} alt={companyAbbreviation} className="w-full h-full object-contain" />
+            ) : (
+              <span className="font-bold text-xl" style={{ color: themeColors.primary }}>{companyAbbreviation}</span>
+            )}
           </div>
-          <h1 className="text-white text-2xl font-bold">KarmaDhara</h1>
-          <p className="text-blue-200 text-sm">Enterprise Portal</p>
+          <h1 className="text-white text-2xl font-bold">{portalName}</h1>
+          <p className="text-blue-200 text-sm">{portalSubtitle}</p>
         </div>
 
         {/* Login Card */}
@@ -92,13 +105,13 @@ export default function LoginPage() {
 
           <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200 text-xs text-gray-600">
             <strong>Demo credentials:</strong><br />
-            Username: <code className="bg-white px-1 rounded">gowri.ganesh</code><br />
-            Password: <code className="bg-white px-1 rounded">demo123</code>
+            Username: <code className="bg-white px-1 rounded">{demoCredentials.username}</code><br />
+            Password: <code className="bg-white px-1 rounded">{demoCredentials.password}</code>
           </div>
         </div>
 
         <p className="text-center text-blue-200 text-xs mt-4">
-          © 2024 Reliance Industries Limited. All rights reserved.
+          {copyrightText}
         </p>
       </div>
     </div>

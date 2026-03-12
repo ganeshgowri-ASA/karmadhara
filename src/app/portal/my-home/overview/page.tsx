@@ -1,71 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import {
+  usefulLinks,
+  emergencyContacts,
+  contactDetails,
+} from "@/config/portal-config";
 
-const usefulLinks = [
-  { label: "ESS", href: "#" },
-  { label: "SAP Logon", href: "#" },
-  { label: "Analytics Launchpad", href: "#" },
-  { label: "RSCM", href: "#" },
-  { label: "Reliance Digital", href: "#" },
-  { label: "RConnect Retail", href: "#" },
-  { label: "IConnect Infotel", href: "#" },
-  { label: "Mass Circular", href: "#" },
-  { label: "RIL Chat Services", href: "#" },
-  { label: "RIL Image Gallery", href: "#" },
-  { label: "Telebook", href: "#" },
-];
-
-const emergencyData = [
-  {
-    dept: "SAP TechOps",
-    morning: "Rajesh Kumar - 9876543210",
-    evening: "Suresh Patel - 9876543211",
-    night: "Ramesh Singh - 9876543212",
-  },
-  {
-    dept: "PNC MM",
-    morning: "Anita Sharma - 9876543213",
-    evening: "Priya Verma - 9876543214",
-    night: "Kavita Rao - 9876543215",
-  },
-  {
-    dept: "FCA-AP",
-    morning: "Vikram Nair - 9876543216",
-    evening: "Arjun Menon - 9876543217",
-    night: "Rohit Das - 9876543218",
-  },
-  {
-    dept: "FCA-AR",
-    morning: "Deepa Iyer - 9876543219",
-    evening: "Sanjay Joshi - 9876543220",
-    night: "Amit Gupta - 9876543221",
-  },
-  {
-    dept: "Logistics",
-    morning: "Ramesh Tiwari - 9876543222",
-    evening: "Sunil Yadav - 9876543223",
-    night: "Manoj Pandey - 9876543224",
-  },
-  {
-    dept: "SD & RNM",
-    morning: "Pooja Mishra - 9876543225",
-    evening: "Neha Singh - 9876543226",
-    night: "Riya Sharma - 9876543227",
-  },
-  {
-    dept: "PPPI/EAM/QM/EHS",
-    morning: "Ajay Kumar - 9876543228",
-    evening: "Vijay Reddy - 9876543229",
-    night: "Sanjay Chopra - 9876543230",
-  },
-  {
-    dept: "Hydrocarbon-CRM",
-    morning: "Rakesh Mehta - 9876543231",
-    evening: "Dinesh Shah - 9876543232",
-    night: "Girish Patel - 9876543233",
-  },
-];
+const emergencyData = emergencyContacts;
 
 export default function OverviewPage() {
   const [showEmergency, setShowEmergency] = useState(false);
@@ -109,11 +51,11 @@ export default function OverviewPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-gray-500">Helpline 1:</span>
-                <span className="font-bold text-[#003399]">022-7967 4477</span>
+                <span className="font-bold text-[#003399]">{contactDetails.securityHelpline}</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-gray-500">Toll Free:</span>
-                <span className="font-bold text-[#003399]">1800 103 9009</span>
+                <span className="font-bold text-[#003399]">{contactDetails.securityTollFree}</span>
               </div>
             </div>
           </div>
@@ -133,7 +75,7 @@ export default function OverviewPage() {
             </p>
             <div className="flex items-center gap-2 text-xs">
               <span className="text-gray-500">Contact:</span>
-              <span className="font-bold text-[#003399]">022-7967 4357</span>
+              <span className="font-bold text-[#003399]">{contactDetails.serviceDesk}</span>
             </div>
           </div>
         </div>

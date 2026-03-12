@@ -3,6 +3,11 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getUser, logout, isAuthenticated } from "@/lib/auth";
+import {
+  companyAbbreviation,
+  logoUrl,
+  defaultUserDisplayName,
+} from "@/config/portal-config";
 
 interface Tile {
   id: string;
@@ -51,7 +56,7 @@ const tileGroups: TileGroup[] = [
 
 export default function FioriPage() {
   const router = useRouter();
-  const [displayName, setDisplayName] = useState("User");
+  const [displayName, setDisplayName] = useState(defaultUserDisplayName);
   const [sideNavOpen, setSideNavOpen] = useState(true);
   const [editMode, setEditMode] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -98,8 +103,12 @@ export default function FioriPage() {
 
         {/* Logo */}
         <div className="flex items-center gap-2 mr-4">
-          <div className="w-7 h-7 bg-white rounded flex items-center justify-center">
-            <span className="text-[#003B8E] font-bold text-xs">RIL</span>
+          <div className="w-7 h-7 bg-white rounded flex items-center justify-center overflow-hidden">
+            {logoUrl ? (
+              <img src={logoUrl} alt={companyAbbreviation} className="w-full h-full object-contain" />
+            ) : (
+              <span className="text-[#003B8E] font-bold text-xs">{companyAbbreviation}</span>
+            )}
           </div>
           <span className="text-white font-medium text-sm">SAP Fiori Launchpad</span>
         </div>
