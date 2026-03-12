@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --blue-primary: #003366;
+  --blue-secondary: #0055a5;
+  --blue-light: #e8f0fb;
+  --blue-accent: #1a73e8;
+}
+
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  background-color: #f4f6f8;
+  color: #1a1a2e;
+}
