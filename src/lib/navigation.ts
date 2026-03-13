@@ -29,6 +29,10 @@ export const secondaryTabs: Record<PrimaryTab, NavItem[]> = {
       label: "Incident Mgmt Dashboard RP2",
       href: "/portal/my-work/incident-rp2",
     },
+    {
+      label: "JMS Tracker",
+      href: "/portal/jms-tracker/dashboard",
+    },
   ],
   "my-ehs": [
     { label: "My Workitems", href: "/portal/my-ehs/workitems" },
@@ -49,6 +53,7 @@ export const secondaryTabs: Record<PrimaryTab, NavItem[]> = {
 
 export function getPrimaryTabFromPath(path: string): PrimaryTab {
   if (path.startsWith("/portal/my-work")) return "my-work";
+  if (path.startsWith("/portal/jms-tracker")) return "my-work";
   if (path.startsWith("/portal/my-ehs")) return "my-ehs";
   return "my-home";
 }
