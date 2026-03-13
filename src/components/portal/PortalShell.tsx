@@ -48,6 +48,7 @@ const sitemapSections = [
       { label: "Incident EWPL", href: "/portal/my-work/incident-ewpl" },
       { label: "Incident RP2", href: "/portal/my-work/incident-rp2" },
       { label: "3D Printing", href: "/portal/my-work/3d-printing" },
+      { label: "JMS Tracker", href: "/portal/jms-tracker/dashboard" },
     ],
   },
   {
@@ -75,6 +76,14 @@ const optionsMenu = [
   { label: "Accessibility", desc: "Adjust font size and contrast settings" },
 ];
 
+// Multi-segment routes like /portal/jms-tracker/* should highlight the JMS Tracker tab
+function isSecondaryTabActive(pathname: string, tabHref: string): boolean {
+  if (pathname === tabHref) return true;
+  // For JMS tracker: any /portal/jms-tracker/* path activates the tab
+  if (tabHref.startsWith("/portal/jms-tracker") && pathname.startsWith("/portal/jms-tracker")) return true;
+  return false;
+}
+
 export default function PortalShell({ children }: PortalShellProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -91,7 +100,6 @@ export default function PortalShell({ children }: PortalShellProps) {
   const [selectedServer, setSelectedServer] = useState("Production");
   const [showAsk, setShowAsk] = useState(false);
   const [askQuery, setAskQuery] = useState("");
-  const [showSitemap, setShowSitemap] = useState(false);
 
   // Options dropdown
   const [showOptions, setShowOptions] = useState(false);
@@ -182,8 +190,26 @@ export default function PortalShell({ children }: PortalShellProps) {
     const parts = [`${portalName} Portal`];
     const tab = primaryTabs.find((t) => t.id === activePrimary);
     if (tab) parts.push(tab.label);
-    const sec = activeSecondaryTabs.find((t) => t.href === pathname);
+    // Exact match first, then prefix match for multi-level routes (e.g. JMS tracker)
+    const sec =
+      activeSecondaryTabs.find((t) => t.href === pathname) ||
+      activeSecondaryTabs.find((t) => t.href !== "/" && pathname.startsWith(t.href.replace(/\/[^/]+$/, "")));
     if (sec) parts.push(sec.label);
+    // For JMS tracker sub-pages, add the specific page name
+    if (pathname.startsWith("/portal/jms-tracker/") && sec) {
+      const subPage = pathname.split("/").pop();
+      const subPageNames: Record<string, string> = {
+        dashboard: "Dashboard",
+        "level-tracker": "Level Wise Tracker",
+        "detailed-view": "Detailed View",
+        "a1-report": "A1 Report",
+        "a2-report": "A2 Report",
+        "qsd-report": "QSD Report",
+        "invoice-report": "Invoice Report",
+        "scroll-status": "Scroll Status",
+      };
+      if (subPage && subPageNames[subPage]) parts.push(subPageNames[subPage]);
+    }
     return parts;
   };
 
@@ -227,12 +253,12 @@ export default function PortalShell({ children }: PortalShellProps) {
               ASK
             </button>
             <span className="text-blue-400 mx-1">|</span>
-            <button
-              onClick={() => setShowSitemap(true)}
-              className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs"
+            <Link
+              href="/portal/about"
+              className="hover:text-white hover:underline cursor-pointer text-blue-100 text-xs"
             >
               Sitemap
-            </button>
+            </Link>
             <span className="text-blue-400 mx-1">|</span>
             <button onClick={handleLogoff} className="hover:text-white hover:underline cursor-pointer bg-transparent border-0 text-blue-100 text-xs">Logoff</button>
           </div>
@@ -314,7 +340,7 @@ export default function PortalShell({ children }: PortalShellProps) {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`portal-secondary-tab rounded ${pathname === tab.href ? "active bg-white border border-[#003399] text-[#003399] font-semibold" : "text-gray-700 hover:bg-gray-100"}`}
+              className={`portal-secondary-tab rounded ${isSecondaryTabActive(pathname, tab.href) ? "active bg-white border border-[#003399] text-[#003399] font-semibold" : "text-gray-700 hover:bg-gray-100"}`}
             >
               {tab.label}
             </Link>
@@ -371,6 +397,15 @@ export default function PortalShell({ children }: PortalShellProps) {
       <main className="flex-1 overflow-auto">
         {children}
       </main>
+
+      {/* Footer */}
+      <footer className="bg-[#003399] text-blue-200 text-xs flex items-center justify-between px-3 py-1 border-t border-blue-800">
+        <span>{portalName} Enterprise Portal</span>
+        <Link href="/portal/about" className="hover:text-white hover:underline">
+          v1.3.0
+        </Link>
+        <span>© {new Date().getFullYear()} KarmaDhara. All rights reserved.</span>
+      </footer>
 
       {/* ─── Server Selection Modal ─── */}
       {showServerSelection && (
@@ -465,43 +500,6 @@ export default function PortalShell({ children }: PortalShellProps) {
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ─── Sitemap Modal ─── */}
-      {showSitemap && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded shadow-xl w-full max-w-2xl max-h-[80vh] overflow-auto">
-            <div className="flex justify-between items-center p-3 bg-[#003399] text-white rounded-t sticky top-0">
-              <h3 className="font-bold text-sm">Portal Sitemap</h3>
-              <button onClick={() => setShowSitemap(false)} className="text-white hover:text-gray-200 text-lg leading-none">✕</button>
-            </div>
-            <div className="p-4 grid grid-cols-2 gap-4">
-              {sitemapSections.map((section) => (
-                <div key={section.section} className="border border-gray-200 rounded">
-                  <div className="bg-blue-50 border-b border-gray-200 px-3 py-1.5 text-xs font-bold text-[#003399]">
-                    {section.section}
-                  </div>
-                  <div className="p-2 space-y-0.5">
-                    {section.links.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setShowSitemap(false)}
-                        className={`block px-2 py-1 text-xs rounded hover:bg-blue-50 hover:text-[#003399] ${
-                          pathname === link.href
-                            ? "text-[#003399] font-semibold bg-blue-50"
-                            : "text-gray-700"
-                        }`}
-                      >
-                        {pathname === link.href ? "\u25B6 " : "\u25B8 "}{link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
