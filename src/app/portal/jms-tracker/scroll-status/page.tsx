@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { jmsData, JMS_A3_NAMES, JMS_CONTRACTORS, SCROLL_STATUSES } from "@/lib/jms-data";
+import { jmsData } from "@/lib/jms-data";
 import {
   applyFilters,
   scrollStatusBreakdown,

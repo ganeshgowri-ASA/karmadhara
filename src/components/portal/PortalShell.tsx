@@ -32,43 +32,6 @@ const serverList = [
   { name: "Production", url: "portal.company.com", status: "Active", ping: "8ms" },
 ];
 
-const sitemapSections = [
-  {
-    section: "My Home",
-    links: [
-      { label: "Overview", href: "/portal/my-home/overview" },
-      { label: "Download Center", href: "/portal/my-home/downloads" },
-      { label: "My Approvals", href: "/portal/my-home/approvals" },
-    ],
-  },
-  {
-    section: "My Work",
-    links: [
-      { label: "Health & Safety", href: "/portal/my-work/health-safety" },
-      { label: "Incident EWPL", href: "/portal/my-work/incident-ewpl" },
-      { label: "Incident RP2", href: "/portal/my-work/incident-rp2" },
-      { label: "3D Printing", href: "/portal/my-work/3d-printing" },
-      { label: "JMS Tracker", href: "/portal/jms-tracker/dashboard" },
-    ],
-  },
-  {
-    section: "My EHS",
-    links: [
-      { label: "My Workitems", href: "/portal/my-ehs/workitems" },
-      { label: "HITRA Dashboard", href: "/portal/my-ehs/hitra-dashboard" },
-      { label: "MoC Dashboard", href: "/portal/my-ehs/moc-dashboard" },
-      { label: "IM Dashboard", href: "/portal/my-ehs/im-dashboard" },
-      { label: "Incident Reclassification", href: "/portal/my-ehs/incident-reclassification" },
-      { label: "Internal LFI", href: "/portal/my-ehs/internal-lfi" },
-      { label: "Location Maintenance", href: "/portal/my-ehs/location-maintenance" },
-    ],
-  },
-  {
-    section: "SAP Fiori",
-    links: [{ label: "Fiori Launchpad", href: "/fiori" }],
-  },
-];
-
 const optionsMenu = [
   { label: "Personalize", desc: "Customize your portal layout and widgets" },
   { label: "Theme", desc: "Switch between light and high-contrast themes" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { jmsData, JMS_STATUSES, JMS_PURCHASING_GROUPS, JMS_PLANTS } from "@/lib/jms-data";
+import { jmsData, JMS_STATUSES, JMS_PURCHASING_GROUPS } from "@/lib/jms-data";
 import {
   applyFilters,
   approverBreakdown,
